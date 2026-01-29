@@ -3,7 +3,7 @@ from fastapi import FastAPI,HTTPException
 from dotenv import load_dotenv
 import google.generativeai as genai
 from model import ChatRequest
-from fastapi.middleware.cors import  CORSMiddleware
+from fastapi.middleware.cors import CORSMiddleware
 #config .env
 load_dotenv()
 #getting apikey
@@ -16,6 +16,7 @@ model=genai.GenerativeModel("gemini-flash-latest")
 
 #important
 app=FastAPI()
+app.add_middleware(CORSMiddleware,allow_methods=["*"],allow_origins=["*"],allow_headers=["*"])
 chat_session=model.start_chat(history=[])  #to save the previous records,responses and requests
 
 @app.post("/chat")#127.0.0.1:8000/{"input token"}
@@ -24,6 +25,6 @@ async def chatbox(req:ChatRequest):
         response = chat_session.send_message (req.message) #stores in message 
         if not response:
             raise ValueError("Gemini gives empyt result")
-        return {"replay":response.text}
+        return {"reply":response.text}
     except Exception as e:
         raise HTTPException(status_code=500,detail=str(e))
